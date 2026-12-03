@@ -124,6 +124,13 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 - A closure that holds another closure, or is long, goes over several lines. A short closure holding no other closure
   stays on one line: `ordered.map { $0.song }`.
 - Labelled closures are written with their label, never as trailing closures.
+- At most two chained transforms (`map`, `filter`, `flatMap`, `compactMap`, `sorted`, …) in one expression, and no
+  transform whose closure holds another transform. Anything longer becomes named values, one step per line, or a small
+  helper whose name says what it returns:
+
+      let ndkDirectories = configuredNDKs + installedNDKs(in: sdkDirectories)
+      let glslcCandidates = ndkDirectories.flatMap { glslcCandidates(inNDK: $0) }
+      return glslcCandidates.first { isExecutable($0) }
 - In code that builds for Embedded Swift, no key path literals (`\.song`): Embedded Swift cannot compile them. Write
   `{ $0.song }`.
 
@@ -174,7 +181,8 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 
 ## Comments
 
-Comments are written in plain sentences a reader understands on first reading.
+Comments are written in plain sentences a reader understands on first reading. They explain why: the reason, the
+constraint or the history the code can't show. A comment that only restates what the next line does is deleted.
 
 - The first line is a short summary of what the thing is or does. Details follow after a blank `///` line, in full
   sentences, one idea per sentence.
