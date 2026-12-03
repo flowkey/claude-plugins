@@ -14,20 +14,48 @@ whose fields point at other structs or arrays), read [c-interop.md](c-interop.md
 
 ## Paragraphs
 
-- Blank lines separate the steps inside a function: one block per thing happening.
+Blank lines come from two rules only. Lines that fit neither run together with no blank line between them.
+
+- **Paragraphs of related thoughts.** Statements and declarations are grouped into paragraphs, each about one thing,
+  with a blank line between paragraphs. In a function, a paragraph is one step. In a type, it is a group of related
+  members, at most five, so a longer run is split where the members' meaning changes. Five or fewer members with no
+  obvious grouping are one tight block.
+- **A blank line after every multi-line expression.** Anything spanning several lines is followed by a blank line:
+  a call or initializer with its arguments on several lines, a closure, an `if`/`guard`/`for` block, a multi-line
+  ternary, a function, a nested type. This holds even when the next line uses its result, such as the `guard`
+  checking a call's return value. The lines before it run straight into it only when they belong to the same
+  paragraph.
+
+      let device = VulkanDevice {
+          configure($0)
+      }
+
+      let queueIndex = 0
+      let isValidated = true
+
+- A one-line `///` comment belongs to the line under it and doesn't break a paragraph.
+- A computed property or accessor whose body is boilerplate stays on one line and counts as a one-line declaration,
+  with no blank lines around it:
+
+      public var errorCount: Int { state.withLock { $0.errorCount } }
+      public var warningCount: Int { state.withLock { $0.warningCount } }
+
+  When its body matters for understanding the type, write it out over several lines instead. It then follows the
+  multi-line rule, with a blank line after it. Never write one-liners with blank lines between them.
 - A value is declared right before the step that uses it, in the same paragraph, not in a block of declarations at the
   top. Each paragraph gathers everything one step needs, so things that belong together sit together.
 - Arguments are validated first, before any work.
-- A multi-line block or closure is followed by a blank line. The lines before it run straight into it only when they
-  belong to the same step.
-- Blank lines separate a type's declarations from each other. A uniform table (function pointers, constants, enum
-  cases without bodies) stays dense, grouped under short headings.
 
 ## Conditions
 
 - `guard` means "if not", so its condition must be positive. Never `guard x != y else { return }` or
   `guard !x.isEmpty else { … }`: write `if x == y { return }` / `if x.isEmpty { … }`. `guard let` and `guard case`
   stay where they read better.
+- A `guard`'s `else` body always goes on its own lines, even a bare `return`:
+
+      guard result == VK_SUCCESS, let device else {
+          throw .deviceFailed(result)
+      }
 - A condition list that doesn't fit on one line puts the keyword on its own line, each clause on its own indented line,
   and the opening brace on its own line under the keyword. A call inside a clause that doesn't fit goes one argument
   per line:
@@ -98,6 +126,14 @@ Comments are written in plain sentences a reader understands on first reading.
   that is the entity: `let slideIndex: SlideIndex` with `var slide: Slide { slides[slideIndex] }`, never
   `slide: SlideIndex`.
 - No vague names such as `stored`, `held`, `entry`, `record` or `data` for an entity.
+- A value is named for what it is, never for how it came to be. `instance`, not `madeInstance`, `createdInstance` or
+  `newInstance`; `device`, not `openedDevice`; `format`, not `chosenFormat`. The same goes for types: `Instance`, not
+  `MadeInstance`. When the plain name clashes with a stored property, the property takes `self.`
+  (`self.instance = instance.handle`).
+- An argument label is left off when the argument already says what it is: `InstanceCleanup(instance)`,
+  `evaluate(instance, surfaces: options.surfaces)`, never `InstanceCleanup(madeInstance: instance)`.
+- A noun is one word in a name: `cleanup`, `setup`, `login`, not `cleanUp`, `setUp`, `logIn`. The verb keeps its
+  capital: `func cleanUp()`.
 - Exceptions: single letters that are the domain term (`x`, `y` for coordinates, `t` for time); one loop index may be
   `i`, but the moment there are two in scope both are named. Closure parameters use `$0`, `$1`, or a full name.
 
