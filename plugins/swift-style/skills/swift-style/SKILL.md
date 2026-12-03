@@ -1,0 +1,126 @@
+---
+name: swift-style
+description: flowkey's Swift style. Use whenever writing, editing or reviewing Swift code, or C headers that Swift imports.
+paths: "**/*.swift, **/include/**/*.h, **/module.modulemap"
+---
+
+# Swift style
+
+Code reads like paragraphs of prose. These rules hold in every flowkey Swift repository; a repository's own style
+document adds to them and wins where the two disagree.
+
+When the code calls C APIs through pointers (`withUnsafePointer`, `withUnsafeBytes`, `UnsafeMutablePointer`, structs
+whose fields point at other structs or arrays), read [c-interop.md](c-interop.md) before writing or reviewing it.
+
+## Paragraphs
+
+- Blank lines separate the steps inside a function: one block per thing happening.
+- A value is declared right before the step that uses it, in the same paragraph, not in a block of declarations at the
+  top. Each paragraph gathers everything one step needs, so things that belong together sit together.
+- Arguments are validated first, before any work.
+- A multi-line block or closure is followed by a blank line. The lines before it run straight into it only when they
+  belong to the same step.
+- Blank lines separate a type's declarations from each other.
+
+## Conditions
+
+- `guard` means "if not", so its condition must be positive. Never `guard x != y else { return }` or
+  `guard !x.isEmpty else { … }`: write `if x == y { return }` / `if x.isEmpty { … }`. `guard let` and `guard case`
+  stay where they read better.
+- A condition list that doesn't fit on one line puts the keyword on its own line, each clause on its own indented line,
+  and the opening brace on its own line under the keyword. A call inside a clause that doesn't fit goes one argument
+  per line:
+
+      if
+          oldProgress != arguments.progress,
+          let lesson = try await completedLesson(
+              id: arguments.lessonID?.rawValue,
+              containing: slide
+          )
+      {
+
+  The same layout applies to `guard` (with `else {` on its own line) and `while`.
+
+## Closures
+
+- A closure that holds another closure, or is long, goes over several lines. A short closure holding no other closure
+  stays on one line: `ordered.map { $0.song }`.
+- Labelled closures are written with their label, never as trailing closures.
+- In code that builds for Embedded Swift, no key path literals (`\.song`): Embedded Swift cannot compile them. Write
+  `{ $0.song }`.
+
+## Calls
+
+- Arguments that don't fit on one line go one per line, with the closing parenthesis on its own line.
+- Lines stay within 120 characters.
+- **No default argument values**, unless the default is essential to the API's clarity (a value no caller should ever
+  reconsider). A parameter whose right value depends on the caller (a cost, a limit, a timeout, a secret, an
+  environment, a security setting, a preference) is always passed explicitly. A default silently decides for every
+  caller that forgets it, and it is the value nobody re-checks when the situation changes. Tests pass the value too; a
+  test helper may have defaults only for values its tests do not exercise.
+
+## Loops
+
+- Iterate with `for element in sequence`, never `sequence.forEach { … }`: the loop optimises as well in debug builds,
+  supports `break`, `continue` and `try`/`await`, and reads as a statement.
+
+## Traps
+
+- Nothing traps: no `fatalError`, `precondition`, force unwraps or `try!`. No input may crash the process. Make the
+  impossible state unrepresentable, or throw a typed error, or return nil.
+- The one exception is a literal in a fixed table in the sources (an id, a URL) that a failable initializer parses.
+  Every such table has a unit test that reads it, so a malformed literal fails that test, never a user.
+- Tests never force unwrap: a trap crashes the whole test run. Use `try #require(…)`.
+
+## Comments
+
+Comments are written in plain sentences a reader understands on first reading.
+
+- The first line is a short summary of what the thing is or does. Details follow after a blank `///` line, in full
+  sentences, one idea per sentence.
+- No label-colon-clauses form (`/// The pick as its view: a song group as …; a course …`), no chains of semicolons or
+  parentheticals, and no "which … which …" pile-ups. Several parallel items go in a list (`/// - item`).
+- Keep the facts: numbers, variable names, symbols in backticks, and references to documents or tickets.
+- A short field comment that already reads as a sentence fragment is fine.
+- Comments describe the code as it stands, for a reader who has no idea an edit ever happened. Never "now done
+  directly", "no longer needed", "removed X", or what a future change will do.
+
+## Names
+
+- Names say what the value is, in full words: `buffer`, `byteCount`, `frameIndex`, never `buf`, `n`, `idx`, `tmp`,
+  `ctx`, `cfg`.
+- `song` holds a Song; its id is `songID`; a position in an array is `songIndex`. The entity's name goes to the value
+  that is the entity: `let slideIndex: SlideIndex` with `var slide: Slide { slides[slideIndex] }`, never
+  `slide: SlideIndex`.
+- No vague names such as `stored`, `held`, `entry`, `record` or `data` for an entity.
+- Exceptions: single letters that are the domain term (`x`, `y` for coordinates, `t` for time); one loop index may be
+  `i`, but the moment there are two in scope both are named. Closure parameters use `$0`, `$1`, or a full name.
+
+## Types
+
+- A value from a fixed set is an enum, decoded once at the boundary where it enters (a file, a network message, a C
+  API's integer constants). Swift code compares enums with `==` or `switch`, never strings or raw integers.
+- Strings that are really text compare with plain `String ==`, not `.utf8.elementsEqual`.
+- Names that leave the process (tracking events, keys in a store, environment variables) come from one central enum,
+  never from string literals at the call site.
+- No protocol for a dependency with one implementation. A struct of closures is the seam for tests.
+
+## Values over mutation
+
+- No mutable accumulation (`var items = []` followed by appends) where it can reasonably be avoided. Build values with
+  literals, `map`/`filter`/`flatMap`, `let` with `if`/`switch` expressions, and small functions returning the finished
+  value. Byte writers, scanners and numeric kernels keep in-place state.
+- Avoid allocations wherever that is trivial. Pick one element in a single pass (`max(by:)`, `first(where:)`) instead of
+  filtering and sorting, and use `lazy` for chains iterated once.
+
+## Tests
+
+- Test quality comes before speed: keep the cases that prove correctness (published vectors, values produced by the
+  reference implementation, production-sized inputs) even when they cost time. When a suite is slow, move its heavy
+  computation into a module that can be optimised separately rather than dropping cases; put the expensive ones behind
+  an environment variable.
+
+## Reviewing
+
+When reviewing Swift, check the diff against every section above and against [c-interop.md](c-interop.md) where it
+touches C. Name the rule each finding breaks, and give the rewritten code.

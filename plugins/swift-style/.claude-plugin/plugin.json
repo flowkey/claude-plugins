@@ -1,0 +1,5 @@
+{
+  "name": "swift-style",
+  "description": "flowkey's Swift style, loaded when Claude writes or reviews Swift",
+  "author": { "name": "flowkey" }
+}

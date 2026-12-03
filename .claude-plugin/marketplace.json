@@ -1,0 +1,14 @@
+{
+  "name": "flowkey",
+  "owner": {
+    "name": "flowkey"
+  },
+  "description": "flowkey's shared Claude Code plugins",
+  "plugins": [
+    {
+      "name": "swift-style",
+      "source": "./plugins/swift-style",
+      "description": "flowkey's Swift style, loaded when Claude writes or reviews Swift"
+    }
+  ]
+}
