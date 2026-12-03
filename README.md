@@ -20,7 +20,13 @@ To try a change before merging: `claude --plugin-dir plugins/swift-style`.
 ## Rollout
 
 An organization Owner adds this repository under claude.ai → Organization settings → Plugins & skills → Marketplaces
-and enables `swift-style`. claude.ai reads the repository through the organization's GitHub connection, so developers
-need no git credentials, and the plugin reaches Claude Code at the start of each signed-in session.
+and enables `swift-style`. That makes the plugin available for install, not installed: each developer signed in to
+Claude Code with their flowkey account runs `/plugin`, opens the flowkey marketplace and installs `swift-style` once.
+claude.ai reads the repository through the organization's GitHub connection, so developers need no git credentials.
 
-To install by hand instead: `/plugin install swift-style --marketplace flowkey/claude-plugins`.
+Without the organization's marketplace, add the repository by hand:
+
+```
+/plugin marketplace add flowkey/claude-plugins
+/plugin install swift-style@flowkey
+```
