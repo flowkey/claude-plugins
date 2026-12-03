@@ -118,7 +118,8 @@ Blank lines come from two rules only. Lines that fit neither run together with n
       let progressValue = try slideDocument.first(named: Keys.progress, in: bytes)
       let storedProgress = try progressValue?.numberIfNumber(in: bytes) ?? 0
 
-  A declaration that does wrap is a multi-line expression and is followed by a blank line.
+  A string built with `+` across lines (a GraphQL document, expected JSON, a message) counts as a string literal and
+  stays as it is. A declaration that does wrap is a multi-line expression and is followed by a blank line.
 - **No default argument values**, unless the default is essential to the API's clarity (a value no caller should ever
   reconsider). A parameter whose right value depends on the caller (a cost, a limit, a timeout, a secret, an
   environment, a security setting, a preference) is always passed explicitly. A default silently decides for every
