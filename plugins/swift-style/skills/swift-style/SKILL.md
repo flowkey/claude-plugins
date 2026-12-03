@@ -14,18 +14,27 @@ whose fields point at other structs or arrays), read [c-interop.md](c-interop.md
 
 ## Paragraphs
 
-- Blank lines separate the steps inside a function: one block per thing happening.
+Blank lines come from two rules only. Lines that fit neither run together with no blank line between them.
+
+- **Paragraphs of related thoughts.** Statements and declarations are grouped into paragraphs, each about one thing,
+  with a blank line between paragraphs. In a function, a paragraph is one step. In a type, it is a group of related
+  members, at most five, so a longer run is split where the members' meaning changes. Five or fewer members with no
+  obvious grouping are one tight block.
+- **A blank line after every multi-line expression.** Anything spanning several lines (a closure, a block, a call or
+  initializer with a body, a function, a nested type) is followed by a blank line. The lines before it run straight
+  into it only when they belong to the same paragraph.
+
+      let device = VulkanDevice {
+          configure($0)
+      }
+
+      let queueIndex = 0
+      let isValidated = true
+
+- A one-line `///` comment belongs to the line under it and doesn't break a paragraph.
 - A value is declared right before the step that uses it, in the same paragraph, not in a block of declarations at the
   top. Each paragraph gathers everything one step needs, so things that belong together sit together.
 - Arguments are validated first, before any work.
-- A multi-line block or closure is followed by a blank line. The lines before it run straight into it only when they
-  belong to the same step.
-- Simple declarations that fit on one line (stored properties, enum cases, typealiases), each with at most a short
-  `///` comment, sit on consecutive lines with no blank lines between them. Where they fall into groups, a blank
-  line separates the groups; a block holds at most five members, so a longer run is split where the members' meaning
-  changes. With no obvious grouping and five or fewer members, they stay one tight block.
-- A declaration that spans several lines (a function, a computed property or closure with a body, a nested type)
-  has a blank line before and after it.
 
 ## Conditions
 
