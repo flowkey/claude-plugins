@@ -234,6 +234,7 @@ constraint or the history the code can't show. A comment that only restates what
 
 ## Tests
 
+- New test suites use Swift Testing rather than XCTest.
 - Test quality comes before speed: keep the cases that prove correctness (published vectors, values produced by the
   reference implementation, production-sized inputs) even when they cost time. When a suite is slow, move its heavy
   computation into a module that can be optimised separately rather than dropping cases; put the expensive ones behind
