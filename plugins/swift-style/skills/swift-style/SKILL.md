@@ -20,9 +20,11 @@ Blank lines come from two rules only. Lines that fit neither run together with n
   with a blank line between paragraphs. In a function, a paragraph is one step. In a type, it is a group of related
   members, at most five, so a longer run is split where the members' meaning changes. Five or fewer members with no
   obvious grouping are one tight block.
-- **A blank line after every multi-line expression.** Anything spanning several lines (a closure, a block, a call or
-  initializer with a body, a function, a nested type) is followed by a blank line. The lines before it run straight
-  into it only when they belong to the same paragraph.
+- **A blank line after every multi-line expression.** Anything spanning several lines is followed by a blank line:
+  a call or initializer with its arguments on several lines, a closure, an `if`/`guard`/`for` block, a multi-line
+  ternary, a function, a nested type. This holds even when the next line uses its result, such as the `guard`
+  checking a call's return value. The lines before it run straight into it only when they belong to the same
+  paragraph.
 
       let device = VulkanDevice {
           configure($0)
@@ -41,6 +43,11 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 - `guard` means "if not", so its condition must be positive. Never `guard x != y else { return }` or
   `guard !x.isEmpty else { … }`: write `if x == y { return }` / `if x.isEmpty { … }`. `guard let` and `guard case`
   stay where they read better.
+- A `guard`'s `else` body always goes on its own lines, even a bare `return`:
+
+      guard result == VK_SUCCESS, let device else {
+          throw .deviceFailed(result)
+      }
 - A condition list that doesn't fit on one line puts the keyword on its own line, each clause on its own indented line,
   and the opening brace on its own line under the keyword. A call inside a clause that doesn't fit goes one argument
   per line:
