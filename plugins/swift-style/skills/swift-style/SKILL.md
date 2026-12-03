@@ -42,6 +42,24 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 
   When its body matters for understanding the type, write it out over several lines instead. It then follows the
   multi-line rule, with a blank line after it. Never write one-liners with blank lines between them.
+- The cases of a `switch` follow the same rule. One-line cases (`case .a: return 1`) run together. A case that spans
+  several lines, even a label with its body on the next line, has a blank line before it and after it. There is never
+  a blank line before the switch's closing brace:
+
+      switch input {
+      case .first: return 1
+      case .second: return 2
+
+      case .third(let size):
+          if size == .big {
+              return 99
+          } else {
+              return 4
+          }
+
+      case .fourth(let count):
+          return count
+      }
 - A value is declared right before the step that uses it, in the same paragraph, not in a block of declarations at the
   top. Each paragraph gathers everything one step needs, so things that belong together sit together.
 - Arguments are validated first, before any work.
@@ -49,7 +67,7 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 ## Conditions
 
 - `guard` means "if not", so its condition must be positive. Never `guard x != y else { return }` or
-  `guard !x.isEmpty else { … }`: write `if x == y { return }` / `if x.isEmpty { … }`. `guard let` and `guard case`
+  `guard !x.isEmpty else { … }`: write `if x == y` / `if x.isEmpty`. `guard let` and `guard case`
   stay where they read better.
 - A `guard`'s `else` body always goes on its own lines, even a bare `return`:
 
