@@ -222,8 +222,8 @@ constraint or the history the code can't show. A comment that only restates what
   never from string literals at the call site. Names an API defines (a Vulkan extension, a C symbol) are constants of
   that API and may stay literals.
 - No protocol for a dependency with one implementation. A struct of closures is the seam for tests.
-- Declarations you add or change get the narrowest access that compiles: `private` by default, `package` for this
-  package's other modules, `public` only for other packages. A property only its type writes is `private(set)`.
+- New or changed declarations get the narrowest access that compiles: `package` over `public` within a package,
+  `private(set)` when only the type writes a property.
 
 ## Values over mutation
 
