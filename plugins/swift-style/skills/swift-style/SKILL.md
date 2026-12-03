@@ -198,8 +198,8 @@ constraint or the history the code can't show. A comment that only restates what
 - Names and comments use US spelling: `color`, `behavior`, `center`, `normalize`, never `colour`, `behaviour`.
 - Names say what the value is, in full words: `buffer`, `byteCount`, `frameIndex`, never `buf`, `n`, `idx`, `tmp`,
   `ctx`, `cfg`.
-- A number whose meaning isn't clear where it's used gets a name, or reuses the named value for that concept:
-  `MIDINumber.piano.lowerBound`, not `21`.
+- If a number's meaning is unclear where it's used, reuse or define a named value. For the lowest piano note (`21`),
+  use `MIDINumber.piano.lowerBound`.
 - `song` holds a Song; its id is `songID`; a position in an array is `songIndex`. The entity's name goes to the value
   that is the entity: `let slideIndex: SlideIndex` with `var slide: Slide { slides[slideIndex] }`, never
   `slide: SlideIndex`.
