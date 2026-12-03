@@ -34,6 +34,14 @@ Blank lines come from two rules only. Lines that fit neither run together with n
       let isValidated = true
 
 - A one-line `///` comment belongs to the line under it and doesn't break a paragraph.
+- A computed property or accessor whose body is boilerplate stays on one line and counts as a one-line declaration,
+  with no blank lines around it:
+
+      public var errorCount: Int { state.withLock { $0.errorCount } }
+      public var warningCount: Int { state.withLock { $0.warningCount } }
+
+  When its body matters for understanding the type, write it out over several lines instead. It then follows the
+  multi-line rule, with a blank line after it. Never write one-liners with blank lines between them.
 - A value is declared right before the step that uses it, in the same paragraph, not in a block of declarations at the
   top. Each paragraph gathers everything one step needs, so things that belong together sit together.
 - Arguments are validated first, before any work.
