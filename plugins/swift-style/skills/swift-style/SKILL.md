@@ -116,8 +116,8 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 
 ## Files
 
-- When a file grows past the repository's length limit, split it by topic into `Type+Topic.swift` files. Never
-  compress the code to stay under the limit.
+- A file is at most 200 lines, unless the repository's own style document sets another limit. When a file grows past
+  it, split it by topic into `Type+Topic.swift` files. Never compress the code to stay under the limit.
 
 ## Closures
 
