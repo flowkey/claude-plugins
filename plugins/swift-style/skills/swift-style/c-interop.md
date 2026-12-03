@@ -51,7 +51,7 @@ static inline VkResult VulkanCoreCreateDevice(
 - Where the library loads its functions at run time (Vulkan with `VK_NO_PROTOTYPES`, a `dlopen`ed library), the
   wrapper takes the function pointer as its first parameter.
 - A query that fills chained structs (`vkGetPhysicalDeviceFeatures2` with a `pNext` struct) gets a wrapper that takes
-  an out-pointer to each struct it fills and chains them itself.
+  an out-pointer to each struct it fills, sets their `sType` and chains them itself. The caller passes zeroed structs.
 - The header's names and comments follow the Swift rules: full words, a comment saying what the call does when the
   parameters don't.
 

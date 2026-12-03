@@ -20,7 +20,8 @@ whose fields point at other structs or arrays), read [c-interop.md](c-interop.md
 - Arguments are validated first, before any work.
 - A multi-line block or closure is followed by a blank line. The lines before it run straight into it only when they
   belong to the same step.
-- Blank lines separate a type's declarations from each other.
+- Blank lines separate a type's declarations from each other. A uniform table (function pointers, constants, enum
+  cases without bodies) stays dense, grouped under short headings.
 
 ## Conditions
 
@@ -39,7 +40,8 @@ whose fields point at other structs or arrays), read [c-interop.md](c-interop.md
           )
       {
 
-  The same layout applies to `guard` (with `else {` on its own line) and `while`.
+  The same layout applies to `guard` (with `else {` on its own line) and `while`, and to a single clause that doesn't
+  fit on one line.
 
 ## Closures
 
@@ -68,6 +70,9 @@ whose fields point at other structs or arrays), read [c-interop.md](c-interop.md
 
 - Nothing traps: no `fatalError`, `precondition`, force unwraps or `try!`. No input may crash the process. Make the
   impossible state unrepresentable, or throw a typed error, or return nil.
+- The quiet traps count too: an integer conversion (`UInt32(width)`), arithmetic that can overflow (`count + 1`) and
+  a subscript (`swizzle[3]`) on a value from an argument, a file, the network or a driver. Use `exactly:`, the
+  `&+` / `addingReportingOverflow` family or a clamp, and check bounds first.
 - The one exception is a literal in a fixed table in the sources (an id, a URL) that a failable initializer parses.
   Every such table has a unit test that reads it, so a malformed literal fails that test, never a user.
 - Tests never force unwrap: a trap crashes the whole test run. Use `try #require(…)`.
@@ -102,14 +107,16 @@ Comments are written in plain sentences a reader understands on first reading.
   API's integer constants). Swift code compares enums with `==` or `switch`, never strings or raw integers.
 - Strings that are really text compare with plain `String ==`, not `.utf8.elementsEqual`.
 - Names that leave the process (tracking events, keys in a store, environment variables) come from one central enum,
-  never from string literals at the call site.
+  never from string literals at the call site. Names an API defines (a Vulkan extension, a C symbol) are constants of
+  that API and may stay literals.
 - No protocol for a dependency with one implementation. A struct of closures is the seam for tests.
 
 ## Values over mutation
 
 - No mutable accumulation (`var items = []` followed by appends) where it can reasonably be avoided. Build values with
   literals, `map`/`filter`/`flatMap`, `let` with `if`/`switch` expressions, and small functions returning the finished
-  value. Byte writers, scanners and numeric kernels keep in-place state.
+  value. Byte writers, scanners and numeric kernels keep in-place state, and so does a loop whose partial results must
+  be released when a later step fails.
 - Avoid allocations wherever that is trivial. Pick one element in a single pass (`max(by:)`, `first(where:)`) instead of
   filtering and sorting, and use `lazy` for chains iterated once.
 
