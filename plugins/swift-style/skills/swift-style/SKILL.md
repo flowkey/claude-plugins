@@ -134,6 +134,8 @@ Blank lines come from two rules only. Lines that fit neither run together with n
   environment, a security setting, a preference) is always passed explicitly. A default silently decides for every
   caller that forgets it, and it is the value nobody re-checks when the situation changes. Tests pass the value too; a
   test helper may have defaults only for values its tests do not exercise.
+- A parameter that production code never sets, which exists only so tests can pass another value, keeps its default.
+  Its doc comment says so: "The app always … so `x` has a default. Only tests pass other values."
 
 ## Loops
 
