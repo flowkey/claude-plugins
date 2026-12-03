@@ -56,6 +56,12 @@ Blank lines come from two rules only. Lines that fit neither run together with n
       guard result == VK_SUCCESS, let device else {
           throw .deviceFailed(result)
       }
+
+- So does an `if` whose body exits early (`return`, `throw`, `continue`, `break`):
+
+      if listing.isInvisible && !query.includesInvisibleSongs {
+          return false
+      }
 - A condition list that doesn't fit on one line puts the keyword on its own line, each clause on its own indented line,
   and the opening brace on its own line under the keyword. A call inside a clause that doesn't fit goes one argument
   per line:
@@ -70,6 +76,11 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 
   The same layout applies to `guard` (with `else {` on its own line) and `while`, and to a single clause that doesn't
   fit on one line.
+
+## Files
+
+- When a file grows past the repository's length limit, split it by topic into `Type+Topic.swift` files. Never
+  compress the code to stay under the limit.
 
 ## Closures
 
