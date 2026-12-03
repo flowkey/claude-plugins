@@ -20,8 +20,12 @@ whose fields point at other structs or arrays), read [c-interop.md](c-interop.md
 - Arguments are validated first, before any work.
 - A multi-line block or closure is followed by a blank line. The lines before it run straight into it only when they
   belong to the same step.
-- Blank lines separate a type's declarations from each other. A uniform table (function pointers, constants, enum
-  cases without bodies) stays dense, grouped under short headings.
+- Simple declarations that fit on one line (stored properties, enum cases, typealiases), each with at most a short
+  `///` comment, sit on consecutive lines with no blank lines between them. Where they fall into groups, a blank
+  line separates the groups; a block holds at most five members, so a longer run is split where the members' meaning
+  changes. With no obvious grouping and five or fewer members, they stay one tight block.
+- A declaration that spans several lines (a function, a computed property or closure with a body, a nested type)
+  has a blank line before and after it.
 
 ## Conditions
 
