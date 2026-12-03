@@ -19,7 +19,26 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 - **Paragraphs of related thoughts.** Statements and declarations are grouped into paragraphs, each about one thing,
   with a blank line between paragraphs. In a function, a paragraph is one step. In a type, it is a group of related
   members, at most five, so a longer run is split where the members' meaning changes. Five or fewer members with no
-  obvious grouping are one tight block.
+  obvious grouping are one tight block. A value that is created and then set up over several lines (a C struct and its
+  field assignments, a builder and its calls) is one paragraph, so each such value stands on its own:
+
+      var rasterization = VkPipelineRasterizationStateCreateInfo()
+      rasterization.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO
+      rasterization.polygonMode = VK_POLYGON_MODE_FILL
+      rasterization.lineWidth = 1
+
+      var multisample = VkPipelineMultisampleStateCreateInfo()
+      multisample.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO
+      multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT
+
+      // Premultiplied colors over what is there.
+      var blend = VkPipelineColorBlendAttachmentState()
+      blend.blendEnable = VkBool32(VK_TRUE)
+      blend.srcColorBlendFactor = VK_BLEND_FACTOR_ONE
+      blend.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
+
+      let blendAttachments = [blend]
+
 - **A blank line after every multi-line expression.** Anything spanning several lines is followed by a blank line:
   a call or initializer with its arguments on several lines, a closure, an `if`/`guard`/`for` block, a multi-line
   ternary, a function, a nested type. This holds even when the next line uses its result, such as the `guard`
@@ -168,6 +187,7 @@ Comments are written in plain sentences a reader understands on first reading.
 
 ## Names
 
+- Names and comments use US spelling: `color`, `behavior`, `center`, `normalize`, never `colour`, `behaviour`.
 - Names say what the value is, in full words: `buffer`, `byteCount`, `frameIndex`, never `buf`, `n`, `idx`, `tmp`,
   `ctx`, `cfg`.
 - `song` holds a Song; its id is `songID`; a position in an array is `songIndex`. The entity's name goes to the value
