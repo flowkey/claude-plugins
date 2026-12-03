@@ -56,6 +56,12 @@ Blank lines come from two rules only. Lines that fit neither run together with n
       guard result == VK_SUCCESS, let device else {
           throw .deviceFailed(result)
       }
+
+- So does an `if` whose body exits early (`return`, `throw`, `continue`, `break`):
+
+      if listing.isInvisible && !query.includesInvisibleSongs {
+          return false
+      }
 - A condition list that doesn't fit on one line puts the keyword on its own line, each clause on its own indented line,
   and the opening brace on its own line under the keyword. A call inside a clause that doesn't fit goes one argument
   per line:
@@ -71,6 +77,11 @@ Blank lines come from two rules only. Lines that fit neither run together with n
   The same layout applies to `guard` (with `else {` on its own line) and `while`, and to a single clause that doesn't
   fit on one line.
 
+## Files
+
+- When a file grows past the repository's length limit, split it by topic into `Type+Topic.swift` files. Never
+  compress the code to stay under the limit.
+
 ## Closures
 
 - A closure that holds another closure, or is long, goes over several lines. A short closure holding no other closure
@@ -83,6 +94,13 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 
 - Arguments that don't fit on one line go one per line, with the closing parenthesis on its own line.
 - Lines stay within 120 characters.
+- A declaration doesn't wrap after its `=`. When a value's expression doesn't fit on one line, split it into named
+  steps, each on one line, instead of continuing it on the next line:
+
+      let progressValue = try slideDocument.first(named: Keys.progress, in: bytes)
+      let storedProgress = try progressValue?.numberIfNumber(in: bytes) ?? 0
+
+  A declaration that does wrap is a multi-line expression and is followed by a blank line.
 - **No default argument values**, unless the default is essential to the API's clarity (a value no caller should ever
   reconsider). A parameter whose right value depends on the caller (a cost, a limit, a timeout, a secret, an
   environment, a security setting, a preference) is always passed explicitly. A default silently decides for every
