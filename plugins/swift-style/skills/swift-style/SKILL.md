@@ -111,6 +111,14 @@ Comments are written in plain sentences a reader understands on first reading.
   that is the entity: `let slideIndex: SlideIndex` with `var slide: Slide { slides[slideIndex] }`, never
   `slide: SlideIndex`.
 - No vague names such as `stored`, `held`, `entry`, `record` or `data` for an entity.
+- A value is named for what it is, never for how it came to be. `instance`, not `madeInstance`, `createdInstance` or
+  `newInstance`; `device`, not `openedDevice`; `format`, not `chosenFormat`. The same goes for types: `Instance`, not
+  `MadeInstance`. When the plain name clashes with a stored property, the property takes `self.`
+  (`self.instance = instance.handle`).
+- An argument label is left off when the argument already says what it is: `InstanceCleanup(instance)`,
+  `evaluate(instance, surfaces: options.surfaces)`, never `InstanceCleanup(madeInstance: instance)`.
+- A noun is one word in a name: `cleanup`, `setup`, `login`, not `cleanUp`, `setUp`, `logIn`. The verb keeps its
+  capital: `func cleanUp()`.
 - Exceptions: single letters that are the domain term (`x`, `y` for coordinates, `t` for time); one loop index may be
   `i`, but the moment there are two in scope both are named. Closure parameters use `$0`, `$1`, or a full name.
 
