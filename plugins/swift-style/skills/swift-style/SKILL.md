@@ -9,6 +9,22 @@ paths: "**/*.swift, **/include/**/*.h, **/module.modulemap"
 Code reads like paragraphs of prose. These rules hold in every flowkey Swift repository; a repository's own style
 document adds to them and wins where the two disagree.
 
+## Formatter
+
+Layout and the mechanical rules below are enforced by flowkey's fork of swift-format,
+https://github.com/flowkey/swift-format, branch `flowkey`. A repository that uses it has a `.swift-format` at its
+root. Build it once (`swift build -c release --product swift-format` in a clone of that branch), then from the
+repository root, after editing:
+
+    swift-format format -i --configuration .swift-format <changed files>
+    swift-format lint --configuration .swift-format <changed files>
+
+Fix every lint finding before committing. The formatter owns line breaks, argument and condition layout, blank lines
+after multi-line statements and line length; don't lay those out by hand against it. Lint covers positive guards, no
+default arguments, file length, key paths in Embedded code, US spelling, abbreviations, doc comment summaries and
+prose, labelled trailing closures and throwaway intermediate collections. The rest of this document still applies
+where no tool can judge: names, comments, paragraphs by meaning, enums for fixed sets and traps.
+
 When the code calls C APIs through pointers (`withUnsafePointer`, `withUnsafeBytes`, `UnsafeMutablePointer`, structs
 whose fields point at other structs or arrays), read [c-interop.md](c-interop.md) before writing or reviewing it.
 
@@ -124,13 +140,12 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 - A closure that holds another closure, or is long, goes over several lines. A short closure holding no other closure
   stays on one line: `ordered.map { $0.song }`.
 - Labelled closures are written with their label, never as trailing closures.
-- At most two chained transforms (`map`, `filter`, `flatMap`, `compactMap`, `sorted`, …) in one expression, and no
-  transform whose closure holds another transform. Anything longer becomes named values, one step per line, or a small
-  helper whose name says what it returns:
+- Chain as many transforms as reads well, but never one that builds a throwaway collection. An eager `map`, `filter`,
+  `compactMap`, `flatMap` or `sorted` makes a new array; when the next step only reads it (`.count`, `.first`,
+  `.reduce`, another transform), use `.lazy` or a single pass instead:
 
-      let ndkDirectories = configuredNDKs + installedNDKs(in: sdkDirectories)
-      let glslcCandidates = ndkDirectories.flatMap { glslcCandidates(inNDK: $0) }
-      return glslcCandidates.first { isExecutable($0) }
+      let invalidCount = songs.count { !$0.isValid }           // not songs.filter { !$0.isValid }.count
+      let firstTitle = songs.lazy.map { $0.title }.first { !$0.isEmpty }
 - In code that builds for Embedded Swift, no key path literals (`\.song`): Embedded Swift cannot compile them. Write
   `{ $0.song }`.
 
@@ -232,7 +247,7 @@ constraint or the history the code can't show. A comment that only restates what
   value. Byte writers, scanners and numeric kernels keep in-place state, and so does a loop whose partial results must
   be released when a later step fails.
 - Avoid allocations wherever that is trivial. Pick one element in a single pass (`max(by:)`, `first(where:)`) instead of
-  filtering and sorting, and use `lazy` for chains iterated once.
+  filtering and sorting, and use `lazy` for chains iterated once (see Closures: no throwaway collections).
 
 ## Tests
 
