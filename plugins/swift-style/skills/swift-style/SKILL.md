@@ -9,6 +9,22 @@ paths: "**/*.swift, **/include/**/*.h, **/module.modulemap"
 Code reads like paragraphs of prose. These rules hold in every flowkey Swift repository; a repository's own style
 document adds to them and wins where the two disagree.
 
+## Formatter
+
+Layout and the mechanical rules below are enforced by flowkey's fork of swift-format,
+https://github.com/flowkey/swift-format, branch `flowkey`. A repository that uses it has a `.swift-format` at its
+root. Build it once (`swift build -c release --product swift-format` in a clone of that branch), then from the
+repository root, after editing:
+
+    swift-format format -i --configuration .swift-format <changed files>
+    swift-format lint --configuration .swift-format <changed files>
+
+Fix every lint finding before committing. The formatter owns line breaks, argument and condition layout, blank lines
+after multi-line statements and line length; don't lay those out by hand against it. Lint covers positive guards, no
+default arguments, file length, key paths in Embedded code, US spelling, abbreviations, doc comment summaries and
+prose, labelled trailing closures and throwaway intermediate collections. The rest of this document still applies
+where no tool can judge: names, comments, paragraphs by meaning, enums for fixed sets and traps.
+
 When the code calls C APIs through pointers (`withUnsafePointer`, `withUnsafeBytes`, `UnsafeMutablePointer`, structs
 whose fields point at other structs or arrays), read [c-interop.md](c-interop.md) before writing or reviewing it.
 
