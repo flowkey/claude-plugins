@@ -104,6 +104,17 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 - `guard` means "if not", so its condition must be positive. Never `guard x != y else { return }` or
   `guard !x.isEmpty else { … }`: write `if x == y` / `if x.isEmpty`. `guard let` and `guard case`
   stay where they read better.
+- No `?? true` or `?? false` to turn an optional into a condition: the reader has to work out what nil means.
+  Unwrap and state each case, or compare when the condition is one fact:
+
+      guard let secret else {                          // not: if secret?.isEmpty ?? true {
+          return .unavailable
+      }
+
+      if account.subscription?.isRenewal == true {     // not: account.subscription?.isRenewal ?? false
+
+  A value whose empty form means "missing" (an empty secret, header or setting) is read as nil where it enters, so
+  later code never checks both nil and `isEmpty`.
 - A `guard`'s `else` body always goes on its own lines, even a bare `return`:
 
       guard result == VK_SUCCESS, let device else {
