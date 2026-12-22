@@ -140,6 +140,14 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 
   The same layout applies to `guard` (with `else {` on its own line) and `while`, and to a single clause that doesn't
   fit on one line.
+- A Boolean made of several conditions names each condition and joins the names with `&&` or `||`. Never an `if`
+  expression that falls back to `false`:
+
+      let documentContainsVariable = planner.document.containsVariable(inArguments: mergedField.arguments)
+      let readsArgumentsPerRequest = wasPlanningRootFields && documentContainsVariable
+
+  Every operand is then evaluated, which is fine. Where skipping the second operand matters for performance, it goes
+  in a separate function that returns early instead.
 
 ## Files
 
