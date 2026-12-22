@@ -6,8 +6,8 @@ paths: "**/*.swift, **/include/**/*.h, **/module.modulemap"
 
 # Swift style
 
-Code reads like paragraphs of prose. These rules hold in every flowkey Swift repository; a repository's own style
-document adds to them and wins where the two disagree.
+Code reads like paragraphs of prose. A repository's own style document adds to these rules and wins where the two
+disagree.
 
 ## Formatter
 
@@ -111,7 +111,7 @@ Blank lines come from two rules only. Lines that fit neither run together with n
           return .unavailable
       }
 
-      if account.subscription?.isRenewal == true {     // not: account.subscription?.isRenewal ?? false
+      if document.owner?.isActive == true {            // not: document.owner?.isActive ?? false
 
   A value whose empty form means "missing" (an empty secret, header or setting) is read as nil where it enters, so
   later code never checks both nil and `isEmpty`.
@@ -123,7 +123,7 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 
 - So does an `if` whose body exits early (`return`, `throw`, `continue`, `break`):
 
-      if listing.isInvisible && !query.includesInvisibleSongs {
+      if file.isHidden && !query.includesHiddenFiles {
           return false
       }
 - A condition list that doesn't fit on one line puts the keyword on its own line, each clause on its own indented line,
@@ -131,10 +131,10 @@ Blank lines come from two rules only. Lines that fit neither run together with n
   per line:
 
       if
-          oldProgress != arguments.progress,
-          let lesson = try await completedLesson(
-              id: arguments.lessonID?.rawValue,
-              containing: slide
+          oldTitle != arguments.title,
+          let chapter = try await publishedChapter(
+              id: arguments.chapterID?.rawValue,
+              containing: page
           )
       {
 
@@ -149,35 +149,35 @@ Blank lines come from two rules only. Lines that fit neither run together with n
 ## Closures
 
 - A closure that holds another closure, or is long, goes over several lines. A short closure holding no other closure
-  stays on one line: `ordered.map { $0.song }`.
+  stays on one line: `ordered.map { $0.book }`.
 - Labelled closures are written with their label, never as trailing closures.
 - Chain as many transforms as reads well, but never one that builds a throwaway collection. An eager `map`, `filter`,
   `compactMap`, `flatMap` or `sorted` makes a new array; when the next step only reads it (`.count`, `.first`,
   `.reduce`, another transform), use `.lazy` or a single pass instead:
 
-      let invalidCount = songs.count { !$0.isValid }           // not songs.filter { !$0.isValid }.count
-      let firstTitle = songs.lazy.map { $0.title }.first { !$0.isEmpty }
-- In code that builds for Embedded Swift, no key path literals (`\.song`): Embedded Swift cannot compile them. Write
-  `{ $0.song }`.
+      let invalidCount = books.count { !$0.isValid }           // not books.filter { !$0.isValid }.count
+      let firstTitle = books.lazy.map { $0.title }.first { !$0.isEmpty }
+- In code that builds for Embedded Swift, no key path literals (`\.book`): Embedded Swift cannot compile them. Write
+  `{ $0.book }`.
 
 ## Calls
 
 - Arguments that don't fit on one line go one per line, with the closing parenthesis on its own line.
-- A function type names its parameters (`(_ password: String, _ cost: Int) -> String`). One that doesn't fit on one
+- A function type names its parameters (`(_ path: String, _ limit: Int) -> String`). One that doesn't fit on one
   line goes one parameter per line, like a function's:
 
-      let verifyPassword: @Sendable (
-          _ password: String,
-          _ storedHash: String?,
-          _ dummyCost: Int,
-          _ targetCost: Int
-      ) async throws(PasswordHashingFailure) -> PasswordVerification
+      let loadThumbnail: @Sendable (
+          _ path: String,
+          _ cacheKey: String?,
+          _ maximumWidth: Int,
+          _ maximumHeight: Int
+      ) async throws(ThumbnailFailure) -> Thumbnail
 - Lines stay within 120 characters.
 - A declaration doesn't wrap after its `=`. When a value's expression doesn't fit on one line, split it into named
   steps, each on one line, instead of continuing it on the next line:
 
-      let progressValue = try slideDocument.first(named: Keys.progress, in: bytes)
-      let storedProgress = try progressValue?.numberIfNumber(in: bytes) ?? 0
+      let pageCountValue = try bookDocument.first(named: Keys.pageCount, in: bytes)
+      let pageCount = try pageCountValue?.integer(in: bytes) ?? 0
 
   A string built with `+` across lines (a GraphQL document, expected JSON, a message) counts as a string literal and
   stays as it is. A declaration that does wrap is a multi-line expression and is followed by a blank line.
@@ -212,7 +212,7 @@ constraint or the history the code can't show. A comment that only restates what
 
 - The first line is a short summary of what the thing is or does. Details follow after a blank `///` line, in full
   sentences, one idea per sentence.
-- No label-colon-clauses form (`/// The pick as its view: a song group as …; a course …`), no chains of semicolons or
+- No label-colon-clauses form (`/// The pick as its view: a list as …; a grid …`), no chains of semicolons or
   parentheticals, and no "which … which …" pile-ups. Several parallel items go in a list (`/// - item`).
 - Keep the facts: numbers, variable names, symbols in backticks, and references to documents or tickets.
 - A short field comment that already reads as a sentence fragment is fine.
@@ -224,9 +224,9 @@ constraint or the history the code can't show. A comment that only restates what
 - Names and comments use US spelling: `color`, `behavior`, `center`, `normalize`, never `colour`, `behaviour`.
 - Names say what the value is, in full words: `buffer`, `byteCount`, `frameIndex`, never `buf`, `n`, `idx`, `tmp`,
   `ctx`, `cfg`.
-- `song` holds a Song; its id is `songID`; a position in an array is `songIndex`. The entity's name goes to the value
-  that is the entity: `let slideIndex: SlideIndex` with `var slide: Slide { slides[slideIndex] }`, never
-  `slide: SlideIndex`.
+- `book` holds a Book; its id is `bookID`; a position in an array is `bookIndex`. The entity's name goes to the value
+  that is the entity: `let pageIndex: PageIndex` with `var page: Page { pages[pageIndex] }`, never
+  `page: PageIndex`.
 - No vague names such as `stored`, `held`, `entry`, `record` or `data` for an entity.
 - A value is named for what it is, never for how it came to be. `instance`, not `madeInstance`, `createdInstance` or
   `newInstance`; `device`, not `openedDevice`; `format`, not `chosenFormat`. The same goes for types: `Instance`, not
